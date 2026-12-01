@@ -39,7 +39,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2604.0
-Release: 5%{?dist}.1
+Release: 5%{?dist}.4
 License: GPL-3.0-or-later AND Apache-2.0
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -59,6 +59,19 @@ Patch3: imjournal-warn-on-missing-MESSAGE-field.patch
 Patch4: imptcp-guard-regex-framing-at-line-start.patch
 # Upstream commit: https://github.com/rsyslog/rsyslog/commit/667e3f61aec5ee02c5c2ee6f0f8accf6fe4301a9
 Patch5: rainerscript-fix-replace-sizing-rewind.patch
+# Fix GHSA-48f2-29wv-5jgc: replace()/wrap() heap buffer overflow via 32-bit integer wraparound
+# https://github.com/rsyslog/rsyslog/commit/0a6901dd6f4f3e6c99097179f1cfeb8e1820bcdc
+Patch6: rainerscript-fix-replace-overflow.patch
+# https://github.com/rsyslog/rsyslog/commit/5dd369d05d3414f9e7ea76bc4e4ccbb155736b9f
+Patch7: rainerscript-fix-replace-shrinking.patch
+# Fix CVE-2026-92709: path traversal via unsanitized dynaFile templates
+# https://github.com/rsyslog/rsyslog/commit/f3aa2ca062c418a8f9f656d5e969bb06b3676a2a
+Patch8: omfile-harden-dynafile-containment.patch
+# Fix CVE-2026-93404: omclickhouse SQL injection via backslash escapes
+# Backported from upstream PR #7983 (ghsa-8rx7-clickhouse-fix):
+# https://github.com/rsyslog/rsyslog/commit/762b6b068137dc9265aec6331caf3e9c50273eff
+# https://github.com/rsyslog/rsyslog/commit/931078d16f978d6888b9d87d120df04475c7e135
+Patch9: omclickhouse-backslash-sql-escaping.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -392,13 +405,7 @@ This module allows rsyslog to send messages to a RabbitMQ server.
 
 %prep
 # set up rsyslog sources
-%setup -q -D
-%patch -P0 -p1
-%patch -P1 -p1
-%patch -P2 -p1
-%patch -P3 -p1
-%patch -P4 -p1
-%patch -P5 -p1
+%autosetup -p1
 
 
 %if %{with omamqp1}
@@ -794,6 +801,21 @@ done
 
 
 %changelog
+* Mon Nov 16 2026 Attila Lakatos <alakatos@redhat.com> - 8.2604.0-5.4
+- Fix CVE-2026-93404: omclickhouse SQL injection via backslash escapes
+  Backport upstream omclickhouse backslash-aware SQL template escaping.
+  Custom omclickhouse templates must now use option.sql="on"; stdsql and
+  plugin/subtree templates are rejected at configuration time.
+  Resolves: RHEL-304184
+
+* Tue Oct 27 2026 Attila Lakatos <alakatos@redhat.com> - 8.2604.0-5.3
+- Fix CVE-2026-92709: path traversal via unsanitized dynaFile templates
+  Resolves: RHEL-290716
+
+* Tue Oct 27 2026 Attila Lakatos <alakatos@redhat.com> - 8.2604.0-5.2
+- Fix GHSA-48f2-29wv-5jgc: heap buffer overflow in RainerScript replace()/wrap()
+  Resolves: RHEL-280515
+
 * Wed Sep 09 2026 Attila Lakatos <alakatos@redhat.com> - 8.2604.0-5.1
 - Fix CVE-2026-78002: heap buffer overflow in RainerScript replace() function
   Resolves: RHEL-246636
