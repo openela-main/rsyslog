@@ -6,7 +6,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 15%{?dist}.3
+Release: 15%{?dist}.5
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686
@@ -80,6 +80,12 @@ Patch28: propagate-gnutlsPriorityString.patch
 Patch29: RHEL-212704-imptcp-guard-iCurrLine-before-regex-match.patch
 # Upstream commit: https://github.com/rsyslog/rsyslog/commit/667e3f61aec5ee02c5c2ee6f0f8accf6fe4301a9
 Patch30: rainerscript-fix-replace-sizing-rewind.patch
+# Upstream commits:
+#   https://github.com/rsyslog/rsyslog/commit/0a6901dd6f4f3e6c99097179f1cfeb8e1820bcdc
+#   https://github.com/rsyslog/rsyslog/commit/5dd369d05d3414f9e7ea76bc4e4ccbb155736b9f
+Patch31: rainerscript-fix-replace-overflow.patch
+# Upstream commit: https://github.com/rsyslog/rsyslog/commit/f3aa2ca062c418a8f9f656d5e969bb06b3676a2a
+Patch32: omfile-harden-dynafile-containment.patch
 
 %package crypto
 Summary: Encryption support
@@ -334,6 +340,8 @@ mv build doc
 %patch -P 28 -p1
 %patch -P 29 -p1
 %patch -P 30 -p1
+%patch -P 31 -p1
+%patch -P 32 -p1
 
 %build
 %ifarch sparc64
@@ -578,6 +586,14 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Tue Oct 27 2026 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-15.5
+- Fix CVE-2026-92709: path traversal via unsanitized dynaFile templates
+  Resolves: RHEL-290709
+
+* Tue Oct 27 2026 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-15.4
+- Fix GHSA-48f2-29wv-5jgc: heap buffer overflow in RainerScript replace()/wrap()
+  Resolves: RHEL-280517
+
 * Wed Sep 09 2026 Attila Lakatos <alakatos@redhat.com> - 8.2102.0-15.3
 - Fix CVE-2026-78002: heap buffer overflow in RainerScript replace() function
   Resolves: RHEL-246632
